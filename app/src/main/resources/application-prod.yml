@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    show-sql: false
+  thymeleaf:
+    cache: true
+
+logging:
+  level:
+    root: WARN
+    com.beautysaloon: INFO

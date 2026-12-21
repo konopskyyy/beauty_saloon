@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.*.example
+app/.gradle
+app/build
+app/out
+**/*.log
+.DS_Store
+.idea
+.vscode

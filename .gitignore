@@ -1,0 +1,18 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Env files (keep only *.example in git)
+.env
+.env.dev
+.env.prod
+!.env.example
+!.env.dev.example
+!.env.prod.example
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store

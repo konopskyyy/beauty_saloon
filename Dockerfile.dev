@@ -1,0 +1,8 @@
+# Development image: source is mounted, bootRun gives fast feedback.
+FROM gradle:8.12-jdk21 AS development
+
+WORKDIR /workspace
+COPY app/settings.gradle app/build.gradle ./
+
+EXPOSE 8080
+ENTRYPOINT ["gradle", "bootRun", "--args=--spring.profiles.active=dev"]

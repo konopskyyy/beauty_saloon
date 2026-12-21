@@ -1,0 +1,48 @@
+name: beauty-saloon-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: beauty-saloon-db-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-beauty_saloon}
+      POSTGRES_USER: ${DB_USER:-beauty}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-beauty}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-beauty} -d ${DB_NAME:-beauty_saloon}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: beauty-saloon-app-dev
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILE: dev
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-beauty_saloon}
+      DB_USER: ${DB_USER:-beauty}
+      DB_PASSWORD: ${DB_PASSWORD:-beauty}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL:-true}
+      THYMELEAF_CACHE: "false"
+    volumes:
+      - ./app:/workspace
+      - gradle-cache:/home/gradle/.gradle
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata-dev:
+  gradle-cache:
