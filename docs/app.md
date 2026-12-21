@@ -8,6 +8,13 @@
 - Thymeleaf jako silnik szablonów
 - React 18 (UMD z CDN) montowany w szablonie Thymeleaf na stronie logowania
 
+## Moduły (pakiety)
+
+- `com.beautysaloon.app` — bootstrap aplikacji (`BeautySaloonApplication`)
+- `com.beautysaloon.app.common` — kod współdzielony / przekrojowy
+- `com.beautysaloon.app.health` — endpoint `/health`
+- `com.beautysaloon.app.auth` — ekran logowania (`/`, `/login`)
+
 ## Uruchomienie
 
 ### Zwykły Docker Compose
@@ -66,10 +73,16 @@ Połączenie z bazą: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` 
 - `docker-compose.dev.yml` — symlink do `docker-compose.yml`.
 - `docker-compose.prod.yml` — zbudowany obraz app + `postgres:16-alpine`, sieć `backend`, volume `pgdata-prod`.
 
+## Health check
+
+- `GET /health` zwraca `{"status":"ok","database":"up"}`, gdy zapytanie `SELECT 1` się uda; inaczej `{"status":"degraded","database":"down"}`.
+- Odpowiedź jest zawsze HTTP 200 — informację o stanie trzeba czytać z pól `status` i `database`.
+- Strona query (CQS): `DatabaseHealthQuery` → `DatabaseHealthRepository` → `JdbcDatabaseHealthRepository` (`JdbcTemplate`).
+
 ## Ekran logowania
 
 - URL: `/` oraz `/login`
-- Kontroler: `com.beautysaloon.app.LoginController` (Thymeleaf view `login`)
+- Kontroler: `com.beautysaloon.app.auth.LoginController` (Thymeleaf view `login`)
 - Szablon: `app/src/main/resources/templates/login.html`
 - React: `app/src/main/resources/static/js/login-form.js` (montowany w `#login-root`)
 
