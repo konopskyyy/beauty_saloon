@@ -5,7 +5,7 @@
 !.env.*.example
 app/.gradle
 app/build
-app/out
+app/target
 **/*.log
 .DS_Store
 .idea

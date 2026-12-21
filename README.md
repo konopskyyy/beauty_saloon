@@ -65,7 +65,7 @@ Compose używa osobnych projektów Docker: `beauty-saloon-dev` i `beauty-saloon-
 
 ## Struktura
 
-- `app/` — aplikacja Spring Boot (Gradle)
+- `app/` — aplikacja Spring Boot (Gradle); kod w pakietach `common`, `health`, `auth`
 - `app/src/main/resources/templates/` — szablony Thymeleaf
 - `app/src/main/resources/static/js/` — komponenty React montowane w szablonach
 - `Makefile` — główne komendy (`up`, `down`, `check`, `run`, ...)
@@ -75,4 +75,5 @@ Compose używa osobnych projektów Docker: `beauty-saloon-dev` i `beauty-saloon-
 - `docker-compose.dev.yml` — symlink do `docker-compose.yml` (dla kompatybilności)
 - `docker-compose.prod.yml` — prod stack: zbudowany obraz + PostgreSQL
 - `config/todoist.yaml` — konfiguracja źródła zadań Todoist
+- `.claude/skills/todoist-task-runner/SKILL.md` — wspólny skill dla OpenCode i Claude (jedno źródło prawdy)
 - `docs/todoist-workflow.md` — workflow/skill do brania zadań z Todoist

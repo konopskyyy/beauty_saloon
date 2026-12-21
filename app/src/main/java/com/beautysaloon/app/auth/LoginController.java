@@ -1,4 +1,4 @@
-package com.beautysaloon.app;
+package com.beautysaloon.app.auth;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

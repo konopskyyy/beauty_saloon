@@ -1,6 +1,7 @@
-# Gradle
+# Build outputs (Gradle, plus legacy Maven target/)
 .gradle/
 build/
+target/
 !gradle/wrapper/gradle-wrapper.jar
 
 # Env files (keep only *.example in git)

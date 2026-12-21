@@ -44,7 +44,7 @@ Use this skill when work should be pulled from Todoist for this repository.
    - Run the relevant check (tests/build/smoke test). Do not claim done without verification.
    - For this repo, the canonical checks are:
      - `make check` — Gradle tests (local Java+Gradle or Docker fallback).
-     - `make up` — dev stack (app + PostgreSQL), then confirm `GET http://localhost:8080/health` returns `{"status":"ok"}`.
+     - `make up` — dev stack (app + PostgreSQL), then confirm `GET http://localhost:8080/health` returns `{"status":"ok","database":"up"}` (the endpoint runs `SELECT 1` through the health query/repository).
      - `make down` — stop the stack afterwards unless the user wants it running.
 7. **Mark as ready for review ("do sprawdzenia")**:
    - Do **not** complete/close the task.

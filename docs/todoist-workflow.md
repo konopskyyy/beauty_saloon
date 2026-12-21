@@ -16,10 +16,11 @@ The agent reads this file to know which Todoist project/section to work from.
 
 ## Skills
 
-The same skill is provided for both harnesses:
+One shared skill file serves both harnesses:
 
-- OpenCode: `.opencode/skills/todoist-task-runner/SKILL.md`
-- Claude: `.claude/skills/todoist-task-runner/SKILL.md`
+- Single source of truth: `.claude/skills/todoist-task-runner/SKILL.md`
+
+Claude Code loads it natively from `.claude/skills/`. OpenCode discovers the same directory as a project compatibility source, so there is no duplicate under `.opencode/skills/` to keep in sync. Edit only this file.
 
 Skill name: `todoist-task-runner`.
 
@@ -30,7 +31,7 @@ Skill name: `todoist-task-runner`.
 3. Picks a ready-to-do task (or the one the user specified).
 4. Implements it in the repo and updates docs as needed.
 5. Verifies the result (runs tests/build/smoke check).
-   - For this repo: `make check` (tests) and `make up` + `curl http://localhost:8080/health` (stack smoke). Use `make down` to clean up.
+   - For this repo: `make check` (tests) and `make up` + `curl http://localhost:8080/health` (stack smoke; expect `{"status":"ok","database":"up"}`). Use `make down` to clean up.
 6. Marks the task as **ready for review** ("do sprawdzenia") by adding a factual Todoist comment with what was done and how it was verified.
    - It does **not** complete the task.
    - Review labels/section tags are not prepared yet; once agreed, the skill should also apply the review tag/section.
