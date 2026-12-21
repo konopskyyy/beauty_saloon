@@ -17,22 +17,21 @@ import org.springframework.test.web.servlet.MockMvc;
 @ActiveProfiles("test")
 class HealthModuleTest {
 
-    @Autowired
-    private DatabaseHealthQuery databaseHealthQuery;
+  @Autowired private DatabaseHealthQuery databaseHealthQuery;
 
-    @Autowired
-    private MockMvc mockMvc;
+  @Autowired private MockMvc mockMvc;
 
-    @Test
-    void databaseQueryReportsAvailableDatabase() {
-        assertThat(databaseHealthQuery.isDatabaseAvailable()).isTrue();
-    }
+  @Test
+  void databaseQueryReportsAvailableDatabase() {
+    assertThat(databaseHealthQuery.isDatabaseAvailable()).isTrue();
+  }
 
-    @Test
-    void healthEndpointIncludesDatabaseStatus() throws Exception {
-        mockMvc.perform(get("/health"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ok"))
-                .andExpect(jsonPath("$.database").value("up"));
-    }
+  @Test
+  void healthEndpointIncludesDatabaseStatus() throws Exception {
+    mockMvc
+        .perform(get("/health"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("ok"))
+        .andExpect(jsonPath("$.database").value("up"));
+  }
 }

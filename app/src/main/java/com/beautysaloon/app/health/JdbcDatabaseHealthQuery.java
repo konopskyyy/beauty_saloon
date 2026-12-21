@@ -6,18 +6,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class JdbcDatabaseHealthQuery implements DatabaseHealthQuery {
 
-    private final DatabaseHealthRepository repository;
+  private static final int EXPECTED_PING_RESULT = 1;
 
-    public JdbcDatabaseHealthQuery(DatabaseHealthRepository repository) {
-        this.repository = repository;
-    }
+  private final DatabaseHealthRepository repository;
 
-    @Override
-    public boolean isDatabaseAvailable() {
-        try {
-            return repository.ping() == 1;
-        } catch (DataAccessException exception) {
-            return false;
-        }
+  public JdbcDatabaseHealthQuery(DatabaseHealthRepository repository) {
+    this.repository = repository;
+  }
+
+  @Override
+  public boolean isDatabaseAvailable() {
+    try {
+      return repository.ping() == EXPECTED_PING_RESULT;
+    } catch (DataAccessException exception) {
+      return false;
     }
+  }
 }
