@@ -70,7 +70,18 @@ Rozwój UI: `cd admin && npm install && npm run dev` (Vite na :5173, proxy `/api
 po zmianach `npm run build` aktualizuje statyki w `app/`.
 
 Panel korzysta z tej samej sesji co logowanie (`JSESSIONID`) i ochrony CSRF (`XSRF-TOKEN` / `X-XSRF-TOKEN`).
-REST API admina: `GET/POST/PUT/DELETE /api/admin/users` (format zgodny z `ra-data-simple-rest`).
+REST API admina (format zgodny z `ra-data-simple-rest`, tylko rola `ADMIN`):
+- `GET/POST/PUT/DELETE /api/admin/users` — zarządzanie użytkownikami
+- `GET/POST/PUT/DELETE /api/admin/ai-accounts` — konta dostawców AI (OpenAI, Anthropic, Gemini, Azure OpenAI, inne)
+
+Klucze API kont AI są szyfrowane AES-256-GCM przed zapisem w bazie (klucz z zmiennej `AI_KEY_SECRET`,
+w dev domyślny klucz tylko do lokalnego użycia — **na produkcji ustaw własny, 32-bajtowy sekret w Base64**;
+aplikacja odmawia startu w profilu `prod` z domyślnym kluczem). API i panel zwracają wyłącznie
+zamaskowaną postać klucza (`sk-••••••••3210`) — nie istnieje endpoint odszyfrowujący klucz.
+Zwykły użytkownik (`USER`) nie ma dostępu do listy, szczegółów ani edycji kont AI (403).
+
+Dodatkowo `GET /api/accounts/me` oraz `GET /api/accounts/{id}` udostępniają wyłącznie własne konto
+zalogowanego użytkownika (bez hasła); próba odczytu innego konta zwraca `403`.
 
 `make up` jest aliasem do `make up-dev`. Dostępne też: `make up-dev`, `make up-prod`, `make dev`, `make prod`.
 
@@ -89,7 +100,7 @@ Pliki `.env`, `.env.dev` i `.env.prod` są ignorowane przez git. `make up`/`make
 
 - `.env.example` — domyślne wartości dla zwykłego `docker compose up`
 - `.env.dev.example` — hasła developerskie, `JPA_DDL_AUTO=update`
-- `.env.prod.example` — **zmień `DB_PASSWORD` przed deployem**, `JPA_DDL_AUTO=validate`
+- `.env.prod.example` — **zmień `DB_PASSWORD` i `AI_KEY_SECRET` przed deployem**, `JPA_DDL_AUTO=validate`
 
 Compose używa osobnych projektów Docker: `beauty-saloon-dev` i `beauty-saloon-prod`, więc oba stacki nie kolidują ze sobą nazwami kontenerów/sieci/volumenów (ale nie mogą jednocześnie bindsować tego samego portu 8080 — zmień `APP_PORT` w `.env`).
 

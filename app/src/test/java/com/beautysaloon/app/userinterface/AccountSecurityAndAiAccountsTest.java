@@ -187,6 +187,143 @@ class AccountSecurityAndAiAccountsTest {
         .andExpect(jsonPath("$.id").value(piotrId));
   }
 
+  @Test
+  void aiAccountValidationDuplicatesAndFiltering() throws Exception {
+    MockHttpSession adminSession = login(ADMIN_EMAIL, FixtureUsers.ADMIN_PASSWORD);
+    String key = "sk-ant-secret-key-abcdef123456";
+    String name = "Anthropic test";
+
+    mockMvc
+        .perform(
+            post("/api/admin/ai-accounts")
+                .session(adminSession)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"name\":\"\",\"provider\":\"ANTHROPIC\",\"apiKey\":\"\",\"active\":true}"))
+        .andExpect(status().isBadRequest());
+
+    MvcResult created =
+        mockMvc
+            .perform(
+                post("/api/admin/ai-accounts")
+                    .session(adminSession)
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        "{\"name\":\""
+                            + name
+                            + "\",\"provider\":\"ANTHROPIC\",\"apiKey\":\""
+                            + key
+                            + "\",\"active\":true}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.apiKeyMask").value("sk-••••••••3456"))
+            .andReturn();
+    long id = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+
+    mockMvc
+        .perform(
+            post("/api/admin/ai-accounts")
+                .session(adminSession)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"name\":\"anthropic test\",\"provider\":\"ANTHROPIC\",\"apiKey\":\""
+                        + key
+                        + "\",\"active\":true}"))
+        .andExpect(status().isConflict());
+
+    mockMvc
+        .perform(
+            get("/api/admin/ai-accounts")
+                .session(adminSession)
+                .param("filter", "{\"provider\":\"ANTHROPIC\",\"active\":true}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value(id))
+        .andExpect(jsonPath("$[0].apiKeyMask").value("sk-••••••••3456"));
+
+    mockMvc
+        .perform(
+            put("/api/admin/ai-accounts/{id}", id)
+                .session(adminSession)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"active\":false}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.apiKeyMask").value("sk-••••••••3456"))
+        .andExpect(jsonPath("$.active").value(false));
+
+    mockMvc
+        .perform(
+            get("/api/admin/ai-accounts")
+                .session(adminSession)
+                .param("filter", "{\"provider\":\"ANTHROPIC\",\"active\":true}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0]").doesNotExist());
+
+    mockMvc
+        .perform(delete("/api/admin/ai-accounts/{id}", id).session(adminSession).with(csrf()))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(get("/api/admin/ai-accounts/999999").session(adminSession))
+        .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void aiKeyMaskNeverLeaksToRegularUserViews() throws Exception {
+    MockHttpSession adminSession = login(ADMIN_EMAIL, FixtureUsers.ADMIN_PASSWORD);
+    MockHttpSession userSession = login(USER_EMAIL, FixtureUsers.USER_PASSWORD);
+    String key = "sk-ant-secret-key-abcdef123456";
+
+    MvcResult created =
+        mockMvc
+            .perform(
+                post("/api/admin/ai-accounts")
+                    .session(adminSession)
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        "{\"name\":\"Visible to admin only\",\"provider\":\"ANTHROPIC\",\"apiKey\":\""
+                            + key
+                            + "\",\"active\":true}"))
+            .andExpect(status().isCreated())
+            .andReturn();
+    long id = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+
+    String userSessionJson =
+        mockMvc
+            .perform(get("/api/auth/session").session(userSession))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    String userPanel =
+        mockMvc
+            .perform(get("/panel").session(userSession))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    String ownAccount =
+        mockMvc
+            .perform(get("/api/accounts/me").session(userSession))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+    assertThat(userSessionJson).doesNotContain(key).doesNotContain("sk-••••••••3456");
+    assertThat(userPanel).doesNotContain(key).doesNotContain("Visible to admin only");
+    assertThat(ownAccount).doesNotContain(key);
+    mockMvc
+        .perform(get("/api/admin/ai-accounts/{id}", id).session(userSession))
+        .andExpect(status().isForbidden());
+
+    mockMvc
+        .perform(delete("/api/admin/ai-accounts/{id}", id).session(adminSession).with(csrf()))
+        .andExpect(status().isOk());
+  }
+
   private MockHttpSession login(String email, String password) throws Exception {
     MvcResult result =
         mockMvc

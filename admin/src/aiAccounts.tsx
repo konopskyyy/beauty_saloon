@@ -15,6 +15,15 @@ import {
   required,
 } from 'react-admin';
 
+export interface AiAccountRecord {
+  id: number;
+  name: string;
+  provider: string;
+  apiKeyMask: string;
+  active: boolean;
+  createdAt: string;
+}
+
 const providerChoices = [
   { id: 'OPENAI', name: 'OpenAI' },
   { id: 'ANTHROPIC', name: 'Anthropic' },
