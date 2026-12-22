@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.beautysaloon.app.application.health.DatabaseHealthQuery;
+import com.beautysaloon.app.domain.health.DatabaseStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -23,7 +25,7 @@ class HealthModuleTest {
 
   @Test
   void databaseQueryReportsAvailableDatabase() {
-    assertThat(databaseHealthQuery.isDatabaseAvailable()).isTrue();
+    assertThat(databaseHealthQuery.check().database()).isEqualTo(DatabaseStatus.UP);
   }
 
   @Test

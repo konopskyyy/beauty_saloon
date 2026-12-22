@@ -3,7 +3,7 @@
 Project conventions for `beauty-saloon` (Spring Boot 3.4, Java 21, Gradle).
 
 ## General
-- Prefer small, readable changes consistent with existing package structure (`feature -> controller/query/repository`).
+- Follow the layered architecture: `domain` (entities, value objects, repository ports) ← `application` (use cases, queries, ports) ← `infrastructure` (JPA/JDBC, Spring Security, seeding) ← `userinterface` (web controllers, DTOs, CLI). Dependencies point inward: `domain` has no framework dependencies; `application` depends on `domain`; `infrastructure` implements ports from `domain`/`application`; `userinterface` calls `application` and maps DTOs/exceptions.
 - Do not introduce dependencies without a clear reason.
 - Keep user-facing behavior stable unless the task requires a change.
 

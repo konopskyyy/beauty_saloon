@@ -23,3 +23,14 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+
+app:
+  security:
+    remember-me-key: ${REMEMBER_ME_KEY:beauty-saloon-change-this-key-in-production}
+    # Base64-encoded 32-byte AES-256 key for encrypting AI provider API keys at rest.
+    # Always override with a unique secret via AI_KEY_SECRET outside local development.
+    ai-key-secret: ${AI_KEY_SECRET:YmVhdXR5LXNhbG9vbi1kZXYtYWkta2V5LTMyYnl0ZSE=}
