@@ -254,7 +254,7 @@
 
     <main class="card">
         <div id="login-root"
-             th:attr="data-title=${pageTitle}">
+             th:attr="data-title=${pageTitle},data-csrf=${csrfToken},data-error=${loginError},data-logout=${loggedOut},data-expired=${sessionExpired}">
             <!-- React login form mounts here -->
         </div>
         <noscript>

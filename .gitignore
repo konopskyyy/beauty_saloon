@@ -12,6 +12,10 @@ target/
 !.env.dev.example
 !.env.prod.example
 
+# Admin SPA (built assets are committed under app/src/main/resources/static/admin-static)
+admin/node_modules/
+admin/dist/
+
 # IDE / OS
 .idea/
 *.iml

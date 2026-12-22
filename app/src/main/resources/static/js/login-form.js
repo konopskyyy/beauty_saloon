@@ -2,16 +2,26 @@
   const e = React.createElement;
   const { useState } = React;
 
+  const rootEl = document.getElementById('login-root');
+  const csrfToken = rootEl?.getAttribute('data-csrf') || '';
+  const initialStatus = rootEl?.getAttribute('data-error') === 'true'
+    ? 'Nieprawidłowy adres e-mail lub hasło.'
+    : rootEl?.getAttribute('data-logout') === 'true'
+      ? 'Wylogowano pomyślnie.'
+      : rootEl?.getAttribute('data-expired') === 'true'
+        ? 'Sesja wygasła. Zaloguj się ponownie.'
+        : '';
+
   function LoginForm() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [remember, setRemember] = useState(false);
-    const [status, setStatus] = useState('');
+    const [status, setStatus] = useState(initialStatus);
 
     function handleSubmit(event) {
-      event.preventDefault();
-      // UI-only: backend auth is not wired yet.
-      setStatus('Formularz jest gotowy wizualnie. Logowanie zostanie podłączone w kolejnym zadaniu.');
+      // Native POST lets Spring Security create the session and redirect.
+      // The hidden CSRF field is appended by the form below.
+      return true;
     }
 
     return e(
@@ -26,7 +36,8 @@
       ),
       e(
         'form',
-        { onSubmit: handleSubmit, noValidate: true },
+        { action: '/login', method: 'post', onSubmit: handleSubmit },
+        e('input', { type: 'hidden', name: '_csrf', value: csrfToken }),
         e(
           'div',
           { className: 'field' },
@@ -65,6 +76,8 @@
             { className: 'remember' },
             e('input', {
               type: 'checkbox',
+              name: 'remember',
+              value: 'on',
               checked: remember,
               onChange: function (ev) { setRemember(ev.target.checked); }
             }),
@@ -80,11 +93,10 @@
         'Nie masz konta? ',
         e('a', { className: 'muted-link', href: '#', onClick: function (ev) { ev.preventDefault(); } }, 'Skontaktuj się z salonem')
       ),
-      status ? e('div', { className: 'status visible', role: 'status' }, status) : null
+      status ? e('div', { className: 'status visible', role: 'status', 'aria-live': 'polite' }, status) : null
     );
   }
 
-  const rootEl = document.getElementById('login-root');
   if (rootEl) {
     const root = ReactDOM.createRoot(rootEl);
     root.render(e(LoginForm));
